@@ -1,0 +1,173 @@
+<UserControl x:Class="SmartPurchasingSystem.Views.Controls.AdminProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:SmartPurchasingSystem.Views.Controls"
+             mc:Ignorable="d" 
+             d:DesignHeight="550" d:DesignWidth="800">
+    
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <!-- Products List (Left) -->
+            <ColumnDefinition Width="2*"/>
+            <!-- Add/Edit Product Form (Right) -->
+            <ColumnDefinition Width="340"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Column: Products List -->
+        <Border Grid.Column="0" Style="{StaticResource CardPanel}" Margin="0,0,15,0" Padding="10">
+            <ListView x:Name="AdminProductsListView" 
+                      Background="Transparent" 
+                      BorderThickness="0" 
+                      SelectionChanged="AdminProductsListView_SelectionChanged"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Setter Property="Padding" Value="10,12"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListViewItem">
+                                    <Border Name="Border" BorderBrush="{TemplateBinding BorderBrush}" 
+                                            BorderThickness="{TemplateBinding BorderThickness}" 
+                                            Background="{TemplateBinding Background}" 
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="#2A3547"/>
+                                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="60"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Name & Stock status -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding QuantityDisplay}" FontSize="12" Margin="0,2,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsInStock}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource AccentGreen}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsInStock}" Value="False">
+                                                    <Setter Property="Foreground" Value="{StaticResource AccentRed}"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <!-- Price -->
+                            <TextBlock Grid.Column="1" Text="{Binding PriceDisplay}" Foreground="{StaticResource AccentBlue}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+
+                            <!-- Average rating -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="★" Foreground="#F59E0B" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding AverageRating, StringFormat={}{0:F1}}" Foreground="{StaticResource TextPrimary}" FontSize="12" Margin="3,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <!-- Delete button -->
+                            <Button Grid.Column="3" 
+                                    Content="Delete" 
+                                    Style="{StaticResource OutlineButton}" 
+                                    BorderBrush="{StaticResource AccentRed}" 
+                                    Foreground="{StaticResource AccentRed}" 
+                                    Padding="6,3" 
+                                    FontSize="11" 
+                                    Click="BtnDeleteProduct_Click"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+
+        <!-- Right Column: Add/Edit Form -->
+        <Border Grid.Column="1" Style="{StaticResource CardPanel}">
+            <StackPanel>
+                <TextBlock x:Name="TxtFormTitle" Text="Add New Product" Foreground="{StaticResource TextPrimary}" FontSize="16" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                <!-- Error alert box -->
+                <Border x:Name="FormAlertBorder" 
+                        Background="#3F2225" 
+                        BorderBrush="#EF4444" 
+                        BorderThickness="1" 
+                        CornerRadius="6" 
+                        Padding="10" 
+                        Margin="0,0,0,15" 
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="TxtFormAlert" Foreground="#FCA5A5" TextWrapping="Wrap" FontSize="13"/>
+                </Border>
+
+                <!-- Product Name -->
+                <TextBlock Text="Product Name *" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="TxtProductName" 
+                         Style="{StaticResource ModernInput}" 
+                         Margin="0,0,0,15"
+                         GotFocus="FormInput_GotFocus"/>
+
+                <!-- Product Price -->
+                <TextBlock Text="Unit Price ($) *" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="TxtProductPrice" 
+                         Style="{StaticResource ModernInput}" 
+                         Margin="0,0,0,15"
+                         GotFocus="FormInput_GotFocus"/>
+
+                <!-- Stock Quantity -->
+                <TextBlock Text="Stock Quantity *" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="TxtProductQuantity" 
+                         Style="{StaticResource ModernInput}" 
+                         Margin="0,0,0,15"
+                         GotFocus="FormInput_GotFocus"/>
+
+                <!-- Description -->
+                <TextBlock Text="Description" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="TxtProductDescription" 
+                         Style="{StaticResource ModernInput}" 
+                         Height="70"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         Margin="0,0,0,20"
+                         GotFocus="FormInput_GotFocus"/>
+
+                <!-- Actions -->
+                <Button x:Name="BtnSaveProduct" 
+                        Content="Add Product" 
+                        Style="{StaticResource ModernButton}" 
+                        Click="BtnSaveProduct_Click"
+                        Margin="0,0,0,10"/>
+
+                <Button x:Name="BtnCancelEdit" 
+                        Content="Cancel Edit" 
+                        Style="{StaticResource OutlineButton}" 
+                        Click="BtnCancelEdit_Click"
+                        Visibility="Collapsed"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
